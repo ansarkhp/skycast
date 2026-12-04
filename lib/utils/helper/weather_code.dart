@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 ({IconData icon, Color color}) weatherIcon(int code, {bool isDay = true}) {
   switch (code) {

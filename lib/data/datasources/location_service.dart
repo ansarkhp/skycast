@@ -6,20 +6,9 @@ final _geocoding = Geocoding();
 Future<String?> getPlaceName(double lat, double lon) async {
   final placemarks = await _geocoding.placemarkFromCoordinates(lat, lon);
   if (placemarks.isNotEmpty) {
-    final place = placemarks.first;
-
-    print('Place: ${place.name}');
-    print('Street: ${place.street}');
-    print('City: ${place.locality}');
-    print('State: ${place.administrativeArea}');
-    print('Country: ${place.country}');
-    print('Pincode: ${place.postalCode}');
   }
 
-  if (placemarks.isEmpty) {
-    print("hello ,not found any placemarks");
-    return null;
-  }
+  
 
   final p = placemarks.first;
   for (final name in [

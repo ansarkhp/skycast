@@ -1,5 +1,5 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../data/models/daily_weather.dart';
 import 'widget/day_forecast_row.dart';
 import 'widget/seven_days_app_bar.dart';
