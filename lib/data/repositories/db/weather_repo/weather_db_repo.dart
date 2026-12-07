@@ -8,6 +8,9 @@ import '../../../models/hourly_weather.dart';
 import '../../../models/weather_data.dart';
 import '../../../provider/database/app_database.dart';
 import '../../../provider/database/database_provider.dart';
+import '../../../provider/database/tables/current_weather_cache_table.dart';
+import '../../../provider/database/tables/daily_weather_cache_table.dart';
+import '../../../provider/database/tables/hourly_weather_cache_table.dart';
 
 part 'weather_db_repo.g.dart';
 
