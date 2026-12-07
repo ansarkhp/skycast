@@ -6,9 +6,9 @@ import '../../data/datasources/weather_api_service.dart';
 import '../../data/models/daily_weather.dart';
 import '../../data/models/hourly_weather.dart';
 import '../../data/models/weather_data.dart';
-import '../../data/provider/database/database_provider.dart';
 import '../../data/provider/selected_location_provider.dart';
 import '../../data/provider/temperature_unit_provider.dart';
+import '../../data/repositories/db/weather_repo/weather_db_repo.dart';
 import '../../router/app_router.dart';
 import '../../utils/helper/temperature.dart';
 import '../../utils/helper/weather_code.dart';
@@ -43,10 +43,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _loadWeather() async {
     final selected = ref.read(selectedLocationProvider);
-    final localDs = ref.read(weatherLocalDsProvider);
+    final weatherDbRepo = ref.read(weatherDbRepoProvider);
     final cacheKey = selected?.cacheKey ?? _currentLocationKey;
 
-    final cached = await localDs.getWeather(cacheKey);
+    final cached = await weatherDbRepo.get(cacheKey);
     if (!mounted) return;
     setState(() {
       _weather = cached;
@@ -90,7 +90,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     }
 
     if (mounted) setState(() => _weather = weather);
-    await localDs.saveWeather(cacheKey, weather);
+    await weatherDbRepo.save(cacheKey, weather);
   }
 
   @override

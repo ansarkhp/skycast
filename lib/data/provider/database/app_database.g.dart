@@ -1562,6 +1562,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $HourlyWeatherCacheTable(this);
   late final $DailyWeatherCacheTable dailyWeatherCache =
       $DailyWeatherCacheTable(this);
+  late final WeatherDbRepo weatherDbRepo = WeatherDbRepo(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();

@@ -1,44 +1,52 @@
 import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../utils/helper/app_logger.dart';
-import '../../models/current_weather.dart';
-import '../../models/daily_weather.dart';
-import '../../models/hourly_weather.dart';
-import '../../models/weather_data.dart';
-import 'app_database.dart';
+import '../../../../utils/helper/app_logger.dart';
+import '../../../models/current_weather.dart';
+import '../../../models/daily_weather.dart';
+import '../../../models/hourly_weather.dart';
+import '../../../models/weather_data.dart';
+import '../../../provider/database/app_database.dart';
+import '../../../provider/database/database_provider.dart';
 
-class WeatherLocalDs {
-  WeatherLocalDs(this._db);
+part 'weather_db_repo.g.dart';
 
-  final AppDatabase _db;
+final weatherDbRepoProvider = Provider<WeatherDbRepo>(
+  (ref) => WeatherDbRepo(ref.watch(appDatabaseProvider)),
+);
 
-  Future<void> saveWeather(String locationKey, WeatherData weather) async {
+@DriftAccessor(
+  tables: [CurrentWeatherCache, HourlyWeatherCache, DailyWeatherCache],
+)
+class WeatherDbRepo extends DatabaseAccessor<AppDatabase>
+    with _$WeatherDbRepoMixin {
+  WeatherDbRepo(super.attachedDatabase);
+
+  Future<void> save(String locationKey, WeatherData weather) async {
     try {
-      await _db.transaction(() async {
-        await _db
-            .into(_db.currentWeatherCache)
-            .insertOnConflictUpdate(
-              CurrentWeatherCacheCompanion.insert(
-                locationKey: locationKey,
-                cityName: weather.cityName,
-                temperature: weather.current.temperature,
-                weatherCode: weather.current.weatherCode,
-                windSpeed: weather.current.windSpeed,
-                humidity: weather.current.humidity,
-                rainChance: Value(weather.current.rainChance),
-                isDay: weather.current.isDay,
-                utcOffsetSeconds: weather.utcOffsetSeconds,
-                fetchedAt: weather.fetchedAt,
-              ),
-            );
-        await (_db.delete(
-          _db.hourlyWeatherCache,
+      await transaction(() async {
+        await into(currentWeatherCache).insertOnConflictUpdate(
+          CurrentWeatherCacheCompanion.insert(
+            locationKey: locationKey,
+            cityName: weather.cityName,
+            temperature: weather.current.temperature,
+            weatherCode: weather.current.weatherCode,
+            windSpeed: weather.current.windSpeed,
+            humidity: weather.current.humidity,
+            rainChance: Value(weather.current.rainChance),
+            isDay: weather.current.isDay,
+            utcOffsetSeconds: weather.utcOffsetSeconds,
+            fetchedAt: weather.fetchedAt,
+          ),
+        );
+        await (delete(
+          hourlyWeatherCache,
         )..where((t) => t.locationKey.equals(locationKey))).go();
-        await (_db.delete(
-          _db.dailyWeatherCache,
+        await (delete(
+          dailyWeatherCache,
         )..where((t) => t.locationKey.equals(locationKey))).go();
-        await _db.batch((batch) {
-          batch.insertAll(_db.hourlyWeatherCache, [
+        await batch((batch) {
+          batch.insertAll(hourlyWeatherCache, [
             for (final hour in weather.hourly)
               HourlyWeatherCacheCompanion.insert(
                 locationKey: locationKey,
@@ -48,7 +56,7 @@ class WeatherLocalDs {
                 isDay: hour.isDay,
               ),
           ]);
-          batch.insertAll(_db.dailyWeatherCache, [
+          batch.insertAll(dailyWeatherCache, [
             for (final day in weather.daily)
               DailyWeatherCacheCompanion.insert(
                 locationKey: locationKey,
@@ -64,28 +72,27 @@ class WeatherLocalDs {
         });
       });
       appLogger.i(
-        'saveWeather ✓ $locationKey (${weather.hourly.length} hours, ${weather.daily.length} days)',
+        'WeatherDbRepo.save ✓ $locationKey (${weather.hourly.length} hours, ${weather.daily.length} days)',
       );
     } catch (e, st) {
-      appLogger.e('saveWeather ✗ $locationKey', error: e, stackTrace: st);
+      appLogger.e('WeatherDbRepo.save ✗ $locationKey', error: e, stackTrace: st);
     }
   }
 
-  Future<WeatherData?> getWeather(String locationKey) async {
+  Future<WeatherData?> get(String locationKey) async {
     try {
-      final current =
-          await (_db.select(_db.currentWeatherCache)
-                ..where((t) => t.locationKey.equals(locationKey)))
-              .getSingleOrNull();
+      final current = await (select(
+        currentWeatherCache,
+      )..where((t) => t.locationKey.equals(locationKey))).getSingleOrNull();
       if (current == null) return null;
 
       final hourly =
-          await (_db.select(_db.hourlyWeatherCache)
+          await (select(hourlyWeatherCache)
                 ..where((t) => t.locationKey.equals(locationKey))
                 ..orderBy([(t) => OrderingTerm.asc(t.time)]))
               .get();
       final daily =
-          await (_db.select(_db.dailyWeatherCache)
+          await (select(dailyWeatherCache)
                 ..where((t) => t.locationKey.equals(locationKey))
                 ..orderBy([(t) => OrderingTerm.asc(t.date)]))
               .get();
@@ -125,7 +132,7 @@ class WeatherLocalDs {
         fetchedAt: current.fetchedAt,
       );
     } catch (e, st) {
-      appLogger.e('getWeather ✗ $locationKey', error: e, stackTrace: st);
+      appLogger.e('WeatherDbRepo.get ✗ $locationKey', error: e, stackTrace: st);
       return null;
     }
   }

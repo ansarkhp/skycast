@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../../repositories/db/weather_repo/weather_db_repo.dart';
+
 part 'app_database.g.dart';
 
 @DataClassName('CurrentWeatherEntry')
@@ -48,6 +50,7 @@ class DailyWeatherCache extends Table {
 }
 
 @DriftDatabase(
+  daos: [WeatherDbRepo],
   tables: [CurrentWeatherCache, HourlyWeatherCache, DailyWeatherCache],
 )
 class AppDatabase extends _$AppDatabase {
