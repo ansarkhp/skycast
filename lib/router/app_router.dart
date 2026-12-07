@@ -1,6 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:material_ui/material_ui.dart';
-import '../data/models/daily_weather.dart';
 import '../view/home/home_screen.dart';
 import '../view/location_search/location_search_screen.dart';
 import '../view/settings/settings_screen.dart';

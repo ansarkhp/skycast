@@ -66,7 +66,7 @@ class HomeScreen extends ConsumerWidget {
                 hours: hours,
                 onSevenDaysTap: days.length < 2
                     ? null
-                    : () => appRouter.push(SevenDaysRoute(days: days)),
+                    : () => appRouter.push(const SevenDaysRoute()),
               ),
               const SizedBox(height: 16),
             ],

@@ -1,12 +1,10 @@
-import 'dart:async';
-
 import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/datasources/geocoding_api_service.dart';
 import '../../data/models/city_location.dart';
 import '../../data/provider/selected_location_provider.dart';
 import '../../router/app_router.dart';
+import 'provider/city_search_provider.dart';
 import 'widget/city_result_tile.dart';
 import 'widget/location_search_bar.dart';
 
@@ -21,59 +19,15 @@ class LocationSearchScreen extends ConsumerStatefulWidget {
 
 class _LocationSearchScreenState extends ConsumerState<LocationSearchScreen> {
   final _controller = TextEditingController();
-  Timer? _debounce;
   String _query = '';
-  List<CityLocation> _results = const [];
-  bool _loading = false;
-  bool _failed = false;
 
   @override
   void dispose() {
-    _debounce?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
-  void _onChanged(String value) {
-    _debounce?.cancel();
-    final query = value.trim();
-    if (query.length < 2) {
-      setState(() {
-        _query = query;
-        _results = const [];
-        _loading = false;
-        _failed = false;
-      });
-      return;
-    }
-    setState(() {
-      _query = query;
-      _loading = true;
-      _failed = false;
-    });
-    _debounce = Timer(
-      const Duration(milliseconds: 400),
-      () => _search(query),
-    );
-  }
-
-  Future<void> _search(String query) async {
-    try {
-      final results = await searchCities(query);
-      if (!mounted || query != _query) return;
-      setState(() {
-        _results = results;
-        _loading = false;
-      });
-    } catch (_) {
-      if (!mounted || query != _query) return;
-      setState(() {
-        _results = const [];
-        _loading = false;
-        _failed = true;
-      });
-    }
-  }
+  void _onChanged(String value) => setState(() => _query = value.trim());
 
   void _clear() {
     _controller.clear();
@@ -93,6 +47,9 @@ class _LocationSearchScreenState extends ConsumerState<LocationSearchScreen> {
   @override
   Widget build(BuildContext context) {
     final selected = ref.watch(selectedLocationProvider);
+    final search = _query.length >= 2
+        ? ref.watch(citySearchProvider(_query))
+        : null;
 
     return Scaffold(
       backgroundColor: const Color(0xFF1C1C1E),
@@ -114,7 +71,7 @@ class _LocationSearchScreenState extends ConsumerState<LocationSearchScreen> {
                 onTap: _useCurrentLocation,
               ),
               const Divider(color: Colors.white10, height: 16),
-              Expanded(child: _buildResults(selected)),
+              Expanded(child: _buildResults(search, selected)),
             ],
           ),
         ),
@@ -122,28 +79,32 @@ class _LocationSearchScreenState extends ConsumerState<LocationSearchScreen> {
     );
   }
 
-  Widget _buildResults(CityLocation? selected) {
-    if (_loading) {
-      return _centered(
-        const CircularProgressIndicator(color: Colors.white54),
-      );
-    }
-    if (_failed) {
-      return _centered(_message("Couldn't search. Check your connection."));
-    }
-    if (_query.length >= 2 && _results.isEmpty) {
-      return _centered(_message('No cities found for "$_query"'));
-    }
-    return ListView.builder(
-      itemCount: _results.length,
-      itemBuilder: (_, i) {
-        final city = _results[i];
-        return CityResultTile(
-          icon: Icons.location_city,
-          title: city.name,
-          subtitle: city.subtitle,
-          selected: city.isSameAs(selected),
-          onTap: () => _selectCity(city),
+  Widget _buildResults(
+    AsyncValue<List<CityLocation>>? search,
+    CityLocation? selected,
+  ) {
+    if (search == null) return const SizedBox.shrink();
+    return search.when(
+      loading: () =>
+          _centered(const CircularProgressIndicator(color: Colors.white54)),
+      error: (_, _) =>
+          _centered(_message("Couldn't search. Check your connection.")),
+      data: (results) {
+        if (results.isEmpty) {
+          return _centered(_message('No cities found for "$_query"'));
+        }
+        return ListView.builder(
+          itemCount: results.length,
+          itemBuilder: (_, i) {
+            final city = results[i];
+            return CityResultTile(
+              icon: Icons.location_city,
+              title: city.name,
+              subtitle: city.subtitle,
+              selected: city.isSameAs(selected),
+              onTap: () => _selectCity(city),
+            );
+          },
         );
       },
     );
