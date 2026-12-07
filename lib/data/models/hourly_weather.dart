@@ -1,4 +1,9 @@
-class HourlyWeather {
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'hourly_weather.freezed.dart';
+
+@freezed
+class HourlyWeather with _$HourlyWeather {
   const HourlyWeather({
     required this.time,
     required this.temperature,
@@ -6,9 +11,13 @@ class HourlyWeather {
     required this.isDay,
   });
 
+  @override
   final DateTime time;
+  @override
   final double temperature;
+  @override
   final int weatherCode;
+  @override
   final bool isDay;
 
   static List<HourlyWeather> listFromApi(Map<String, dynamic> hourly) {

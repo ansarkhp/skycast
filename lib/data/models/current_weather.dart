@@ -1,4 +1,9 @@
-class CurrentWeather {
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'current_weather.freezed.dart';
+
+@freezed
+class CurrentWeather with _$CurrentWeather {
   const CurrentWeather({
     required this.temperature,
     required this.weatherCode,
@@ -8,11 +13,17 @@ class CurrentWeather {
     required this.isDay,
   });
 
+  @override
   final double temperature;
+  @override
   final int weatherCode;
+  @override
   final int windSpeed;
+  @override
   final int humidity;
+  @override
   final int? rainChance;
+  @override
   final bool isDay;
 
   factory CurrentWeather.fromApi(Map<String, dynamic> current) =>

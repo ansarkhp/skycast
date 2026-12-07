@@ -1,4 +1,11 @@
-class CityLocation {
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'city_location.freezed.dart';
+part 'city_location.g.dart';
+
+@freezed
+@JsonSerializable()
+class CityLocation with _$CityLocation {
   const CityLocation({
     required this.name,
     required this.latitude,
@@ -7,10 +14,21 @@ class CityLocation {
     this.country,
   });
 
+  factory CityLocation.fromJson(Map<String, dynamic> json) =>
+      _$CityLocationFromJson(json);
+
+  Map<String, dynamic> toJson() => _$CityLocationToJson(this);
+
+  @override
   final String name;
+  @override
   final double latitude;
+  @override
   final double longitude;
+  @override
+  @JsonKey(name: 'admin1')
   final String? region;
+  @override
   final String? country;
 
   String get subtitle => [region, country]
@@ -24,20 +42,4 @@ class CityLocation {
       other != null &&
       other.latitude == latitude &&
       other.longitude == longitude;
-
-  factory CityLocation.fromJson(Map<String, dynamic> json) => CityLocation(
-    name: json['name'] as String,
-    latitude: (json['latitude'] as num).toDouble(),
-    longitude: (json['longitude'] as num).toDouble(),
-    region: json['admin1'] as String?,
-    country: json['country'] as String?,
-  );
-
-  Map<String, dynamic> toJson() => {
-    'name': name,
-    'latitude': latitude,
-    'longitude': longitude,
-    'admin1': region,
-    'country': country,
-  };
 }

@@ -1,4 +1,9 @@
-class DailyWeather {
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'daily_weather.freezed.dart';
+
+@freezed
+class DailyWeather with _$DailyWeather {
   const DailyWeather({
     required this.date,
     required this.weatherCode,
@@ -9,12 +14,19 @@ class DailyWeather {
     required this.rainChance,
   });
 
+  @override
   final DateTime date;
+  @override
   final int weatherCode;
+  @override
   final double maxTemp;
+  @override
   final double minTemp;
+  @override
   final int windSpeed;
+  @override
   final int humidity;
+  @override
   final int rainChance;
 
   static List<DailyWeather> listFromApi(Map<String, dynamic> daily) {

@@ -1,8 +1,13 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 import 'current_weather.dart';
 import 'daily_weather.dart';
 import 'hourly_weather.dart';
 
-class WeatherData {
+part 'weather_data.freezed.dart';
+
+@freezed
+class WeatherData with _$WeatherData {
   const WeatherData({
     required this.cityName,
     required this.current,
@@ -12,11 +17,17 @@ class WeatherData {
     required this.fetchedAt,
   });
 
+  @override
   final String cityName;
+  @override
   final CurrentWeather current;
+  @override
   final List<HourlyWeather> hourly;
+  @override
   final List<DailyWeather> daily;
+  @override
   final int utcOffsetSeconds;
+  @override
   final DateTime fetchedAt;
 
   factory WeatherData.fromApi(
