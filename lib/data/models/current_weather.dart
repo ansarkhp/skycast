@@ -13,17 +13,11 @@ class CurrentWeather with _$CurrentWeather {
     required this.isDay,
   });
 
-  @override
   final double temperature;
-  @override
   final int weatherCode;
-  @override
   final int windSpeed;
-  @override
   final int humidity;
-  @override
   final int? rainChance;
-  @override
   final bool isDay;
 
   factory CurrentWeather.fromApi(Map<String, dynamic> current) =>

@@ -1,16 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../models/city_location.dart';
 import 'sharedPreferences/pref_const.dart';
 import 'sharedPreferences/shared_prefs_provider.dart';
 
-final selectedLocationProvider =
-    NotifierProvider<SelectedLocationNotifier, CityLocation?>(
-      SelectedLocationNotifier.new,
-    );
+part 'selected_location_provider.g.dart';
 
-class SelectedLocationNotifier extends Notifier<CityLocation?> {
+@Riverpod(keepAlive: true)
+class SelectedLocationNotifier extends _$SelectedLocationNotifier {
   @override
   CityLocation? build() {
     final saved = ref

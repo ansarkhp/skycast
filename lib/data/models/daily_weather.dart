@@ -14,19 +14,12 @@ class DailyWeather with _$DailyWeather {
     required this.rainChance,
   });
 
-  @override
   final DateTime date;
-  @override
   final int weatherCode;
-  @override
   final double maxTemp;
-  @override
   final double minTemp;
-  @override
   final int windSpeed;
-  @override
   final int humidity;
-  @override
   final int rainChance;
 
   static List<DailyWeather> listFromApi(Map<String, dynamic> daily) {

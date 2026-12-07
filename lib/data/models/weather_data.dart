@@ -17,17 +17,11 @@ class WeatherData with _$WeatherData {
     required this.fetchedAt,
   });
 
-  @override
   final String cityName;
-  @override
   final CurrentWeather current;
-  @override
   final List<HourlyWeather> hourly;
-  @override
   final List<DailyWeather> daily;
-  @override
   final int utcOffsetSeconds;
-  @override
   final DateTime fetchedAt;
 
   factory WeatherData.fromApi(

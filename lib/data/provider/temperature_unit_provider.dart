@@ -1,14 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../utils/helper/temperature.dart';
 import 'sharedPreferences/pref_const.dart';
 import 'sharedPreferences/shared_prefs_provider.dart';
 
-final temperatureUnitProvider =
-    NotifierProvider<TemperatureUnitNotifier, TemperatureUnit>(
-      TemperatureUnitNotifier.new,
-    );
+part 'temperature_unit_provider.g.dart';
 
-class TemperatureUnitNotifier extends Notifier<TemperatureUnit> {
+@Riverpod(keepAlive: true)
+class TemperatureUnitNotifier extends _$TemperatureUnitNotifier {
   @override
   TemperatureUnit build() {
     final saved = ref

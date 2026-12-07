@@ -19,16 +19,11 @@ class CityLocation with _$CityLocation {
 
   Map<String, dynamic> toJson() => _$CityLocationToJson(this);
 
-  @override
   final String name;
-  @override
   final double latitude;
-  @override
   final double longitude;
-  @override
   @JsonKey(name: 'admin1')
   final String? region;
-  @override
   final String? country;
 
   String get subtitle => [region, country]

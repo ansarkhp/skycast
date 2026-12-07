@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../utils/helper/app_logger.dart';
 import '../../../models/current_weather.dart';
@@ -14,9 +14,10 @@ import '../../../provider/database/tables/hourly_weather_cache_table.dart';
 
 part 'weather_db_repo.g.dart';
 
-final weatherDbRepoProvider = Provider<WeatherDbRepo>(
-  (ref) => WeatherDbRepo(ref.watch(appDatabaseProvider)),
-);
+@riverpod
+WeatherDbRepo weatherDbRepo(Ref ref) {
+  return WeatherDbRepo(ref.watch(appDatabaseProvider));
+}
 
 @DriftAccessor(
   tables: [CurrentWeatherCache, HourlyWeatherCache, DailyWeatherCache],

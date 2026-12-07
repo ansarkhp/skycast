@@ -41,7 +41,7 @@ dependencies:
   geolocator: ^14.1.2
   dio: ^5.11.1
   geocoding: ^5.0.1
-  drift: 2.34.4
+  drift: 2.35.2
   drift_flutter: ^0.3.1
   logger: ^2.8.0
   shared_preferences: ^2.5.6
@@ -60,10 +60,11 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   build_runner: ^2.15.1
-  freezed: ^3.2.5
-  drift_dev: 2.34.0
+  freezed: ^4.0.1
+  drift_dev: 2.35.1
   auto_route_generator: ^10.5.0
   json_serializable: ^6.15.2
+  riverpod_generator: ^4.0.10
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

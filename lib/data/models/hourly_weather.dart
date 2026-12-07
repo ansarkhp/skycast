@@ -11,13 +11,9 @@ class HourlyWeather with _$HourlyWeather {
     required this.isDay,
   });
 
-  @override
   final DateTime time;
-  @override
   final double temperature;
-  @override
   final int weatherCode;
-  @override
   final bool isDay;
 
   static List<HourlyWeather> listFromApi(Map<String, dynamic> hourly) {
