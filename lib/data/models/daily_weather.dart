@@ -1,8 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'daily_weather.freezed.dart';
+part 'daily_weather.g.dart';
 
 @freezed
+@JsonSerializable()
 class DailyWeather with _$DailyWeather {
   const DailyWeather({
     required this.date,
@@ -14,34 +16,25 @@ class DailyWeather with _$DailyWeather {
     required this.rainChance,
   });
 
+  factory DailyWeather.fromJson(Map<String, dynamic> json) =>
+      _$DailyWeatherFromJson(json);
+
+  Map<String, dynamic> toJson() => _$DailyWeatherToJson(this);
+
+  @JsonKey(name: 'time')
   final DateTime date;
+  @JsonKey(name: 'weather_code')
   final int weatherCode;
+  @JsonKey(name: 'temperature_2m_max')
   final double maxTemp;
+  @JsonKey(name: 'temperature_2m_min')
   final double minTemp;
+  @JsonKey(name: 'wind_speed_10m_max', fromJson: _intFromJson)
   final int windSpeed;
+  @JsonKey(name: 'relative_humidity_2m_mean', fromJson: _intFromJson)
   final int humidity;
+  @JsonKey(name: 'precipitation_probability_max', fromJson: _intFromJson)
   final int rainChance;
-
-  static List<DailyWeather> listFromApi(Map<String, dynamic> daily) {
-    final dates = daily['time'] as List;
-    final codes = daily['weather_code'] as List;
-    final maxTemps = daily['temperature_2m_max'] as List;
-    final minTemps = daily['temperature_2m_min'] as List;
-    final winds = daily['wind_speed_10m_max'] as List;
-    final humidity = daily['relative_humidity_2m_mean'] as List;
-    final rain = daily['precipitation_probability_max'] as List;
-
-    return List.generate(
-      dates.length,
-      (i) => DailyWeather(
-        date: DateTime.parse(dates[i] as String),
-        weatherCode: (codes[i] as num).toInt(),
-        maxTemp: (maxTemps[i] as num).toDouble(),
-        minTemp: (minTemps[i] as num).toDouble(),
-        windSpeed: ((winds[i] as num?) ?? 0).round(),
-        humidity: ((humidity[i] as num?) ?? 0).round(),
-        rainChance: ((rain[i] as num?) ?? 0).round(),
-      ),
-    );
-  }
 }
+
+int _intFromJson(num? value) => (value ?? 0).round();

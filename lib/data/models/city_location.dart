@@ -19,17 +19,21 @@ class CityLocation with _$CityLocation {
 
   Map<String, dynamic> toJson() => _$CityLocationToJson(this);
 
+  @JsonKey(name: 'name')
   final String name;
+  @JsonKey(name: 'latitude')
   final double latitude;
+  @JsonKey(name: 'longitude')
   final double longitude;
   @JsonKey(name: 'admin1')
   final String? region;
+  @JsonKey(name: 'country')
   final String? country;
 
-  String get subtitle => [region, country]
-      .whereType<String>()
-      .where((part) => part.isNotEmpty)
-      .join(', ');
+  String get subtitle => [
+    region,
+    country,
+  ].whereType<String>().where((part) => part.isNotEmpty).join(', ');
 
   String get cacheKey => '$latitude,$longitude';
 

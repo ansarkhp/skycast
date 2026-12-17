@@ -1,8 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'hourly_weather.freezed.dart';
+part 'hourly_weather.g.dart';
 
 @freezed
+@JsonSerializable()
 class HourlyWeather with _$HourlyWeather {
   const HourlyWeather({
     required this.time,
@@ -11,25 +13,19 @@ class HourlyWeather with _$HourlyWeather {
     required this.isDay,
   });
 
+  factory HourlyWeather.fromJson(Map<String, dynamic> json) =>
+      _$HourlyWeatherFromJson(json);
+
+  Map<String, dynamic> toJson() => _$HourlyWeatherToJson(this);
+
+  @JsonKey(name: 'time')
   final DateTime time;
+  @JsonKey(name: 'temperature_2m')
   final double temperature;
+  @JsonKey(name: 'weather_code')
   final int weatherCode;
+  @JsonKey(name: 'is_day', fromJson: _boolFromJson)
   final bool isDay;
-
-  static List<HourlyWeather> listFromApi(Map<String, dynamic> hourly) {
-    final times = hourly['time'] as List;
-    final temps = hourly['temperature_2m'] as List;
-    final codes = hourly['weather_code'] as List;
-    final isDay = hourly['is_day'] as List;
-
-    return List.generate(
-      times.length,
-      (i) => HourlyWeather(
-        time: DateTime.parse(times[i] as String),
-        temperature: (temps[i] as num).toDouble(),
-        weatherCode: (codes[i] as num).toInt(),
-        isDay: isDay[i] == 1,
-      ),
-    );
-  }
 }
+
+bool _boolFromJson(Object? value) => value == true || value == 1;
