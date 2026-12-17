@@ -1,11 +1,13 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../data/datasources/location_service.dart';
-import '../../../data/datasources/weather_api_service.dart';
 import '../../../data/models/city_location.dart';
 import '../../../data/models/weather_data.dart';
 import '../../../data/provider/selected_location_provider.dart';
+import '../../../data/repositories/api/weather/weather_api_repo.dart';
 import '../../../data/repositories/db/weather_repo/weather_db_repo.dart';
+import '../../../utils/exception/app_exception.dart';
+import '../../../utils/helper/app_logger.dart';
 import 'home_weather_state.dart';
 
 part 'home_weather_notifier.g.dart';
@@ -32,6 +34,7 @@ class HomeWeatherNotifier extends _$HomeWeatherNotifier {
     final requestId = ++_requestId;
     bool isLatest() => requestId == _requestId;
     final weatherDbRepo = ref.read(weatherDbRepoProvider);
+    final weatherApiRepo = ref.read(weatherApiRepoProvider);
     final cacheKey = selected?.cacheKey ?? _currentLocationKey;
 
     final cached = await weatherDbRepo.get(cacheKey);
@@ -47,12 +50,15 @@ class HomeWeatherNotifier extends _$HomeWeatherNotifier {
 
     final WeatherData weather;
     try {
-      weather = WeatherData.fromApi(
-        await fetchWeather(location.latitude, location.longitude),
-        cityName: location.name,
-      );
-    } catch (_) {
-      if (isLatest()) state = state.copyWith(failed: true);
+      weather = await weatherApiRepo.getWeather(location);
+    } on AppException catch (e) {
+      if (isLatest()) state = state.copyWith(errorMessage: e.toString());
+      return;
+    } catch (e, st) {
+      appLogger.e('getWeather failed', error: e, stackTrace: st);
+      if (isLatest()) {
+        state = state.copyWith(errorMessage: NetworkErrorMessages.unknown);
+      }
       return;
     }
 

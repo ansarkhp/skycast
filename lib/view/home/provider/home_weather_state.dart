@@ -9,10 +9,10 @@ class HomeWeatherState with _$HomeWeatherState {
   const HomeWeatherState({
     required this.cityName,
     this.weather,
-    this.failed = false,
+    this.errorMessage,
   });
 
   final String cityName;
   final WeatherData? weather;
-  final bool failed;
+  final String? errorMessage;
 }

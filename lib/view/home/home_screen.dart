@@ -33,9 +33,7 @@ class HomeScreen extends ConsumerWidget {
         : '${convertTemperature(current.temperature, unit)}°';
     final condition = current != null
         ? weatherDescription(current.weatherCode)
-        : homeWeather.failed
-        ? 'Unable to load weather'
-        : 'Loading...';
+        : homeWeather.errorMessage ?? 'Loading...';
 
     return Scaffold(
       backgroundColor: const Color(0xFF1C1C1E),

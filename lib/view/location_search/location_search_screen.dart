@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/models/city_location.dart';
 import '../../data/provider/selected_location_provider.dart';
 import '../../router/app_router.dart';
+import '../../utils/exception/app_exception.dart';
 import 'provider/city_search_provider.dart';
 import 'widget/city_result_tile.dart';
 import 'widget/location_search_bar.dart';
@@ -87,8 +88,13 @@ class _LocationSearchScreenState extends ConsumerState<LocationSearchScreen> {
     return search.when(
       loading: () =>
           _centered(const CircularProgressIndicator(color: Colors.white54)),
-      error: (_, _) =>
-          _centered(_message("Couldn't search. Check your connection.")),
+      error: (error, _) => _centered(
+        _message(
+          error is AppException
+              ? error.toString()
+              : NetworkErrorMessages.unknown,
+        ),
+      ),
       data: (results) {
         if (results.isEmpty) {
           return _centered(_message('No cities found for "$_query"'));

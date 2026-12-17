@@ -53,6 +53,7 @@ class CurrentWeatherHero extends StatelessWidget {
         ),
         Text(
           condition,
+          textAlign: TextAlign.center,
           style: const TextStyle(color: Colors.white70, fontSize: 20),
         ),
       ],
